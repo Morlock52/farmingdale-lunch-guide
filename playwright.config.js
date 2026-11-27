@@ -1,4 +1,4 @@
-const { defineConfig, devices } = require('@playwright/test');
+import { defineConfig, devices } from '@playwright/test';
 
 // Optional: point the Chromium projects at an already-installed browser
 // (useful where `npx playwright install` is not available).
@@ -7,7 +7,7 @@ const chromiumLaunch = process.env.PW_CHROMIUM_PATH
     ? { launchOptions: { executablePath: process.env.PW_CHROMIUM_PATH } }
     : {};
 
-module.exports = defineConfig({
+export default defineConfig({
     testDir: './tests/e2e',
     fullyParallel: true,
     forbidOnly: !!process.env.CI,

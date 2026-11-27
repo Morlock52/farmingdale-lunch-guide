@@ -2,305 +2,241 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Find the best lunch spots near Farmingdale State College">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: https://images.unsplash.com; style-src 'self'; script-src 'self'; connect-src 'self'; manifest-src 'self'; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="description" content="Find the best lunch spots near Farmingdale State College: filter by cuisine, diet, price and walking distance.">
+    <meta name="color-scheme" content="light dark">
     <meta name="theme-color" content="#2c5530">
     <title>Farmingdale Lunch Guide</title>
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%232c5530'/%3E%3Ctext x='50%25' y='54%25' font-size='38' text-anchor='middle' dominant-baseline='middle'%3E%F0%9F%8D%B4%3C/text%3E%3C/svg%3E">
-    <link rel="stylesheet" href="css/styles.css">
+    <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="icons/icon-192.png">
     <link rel="manifest" href="manifest.json">
+    <link rel="stylesheet" href="css/styles.css">
+    <!-- Applies a saved theme before first paint (must stay a blocking classic script) -->
+    <script src="js/theme-init.js"></script>
+    <script type="module" src="js/main.js"></script>
 </head>
 <body>
-    <!-- Skip to content link for accessibility -->
     <a href="#main-content" class="skip-link">Skip to main content</a>
 
-    <header>
+    <header class="site-header">
         <div class="header-content">
             <h1>Farmingdale Lunch Guide</h1>
             <p>Find the best lunch spots near Farmingdale State College</p>
         </div>
         <div class="header-actions">
-            <button id="settings-toggle" class="settings-toggle" aria-label="Open settings" title="Settings">
-                &#9881;
+            <button type="button" id="settings-toggle" class="icon-button" aria-label="Settings" title="Settings">
+                <span aria-hidden="true">&#9881;</span>
             </button>
-            <button id="theme-toggle" class="theme-toggle" aria-label="Toggle dark mode" title="Toggle dark mode">
-                <span class="theme-icon-light">&#9728;</span>
-                <span class="theme-icon-dark">&#9790;</span>
+            <button type="button" id="theme-toggle" class="icon-button" aria-label="Dark mode" aria-pressed="false" title="Toggle dark mode">
+                <span class="theme-icon-light" aria-hidden="true">&#9728;</span>
+                <span class="theme-icon-dark" aria-hidden="true">&#9790;</span>
             </button>
         </div>
     </header>
 
-    <main id="main-content">
-        <section id="filters" aria-label="Filter restaurants">
-            <div class="filter-row">
-                <div class="filter-group">
-                    <label for="category-filter">Category:</label>
-                    <div class="multi-select-container" id="category-container">
-                        <button type="button" class="multi-select-trigger" id="category-trigger" aria-haspopup="listbox" aria-expanded="false">
-                            All Categories
-                        </button>
-                        <div class="multi-select-dropdown hidden" id="category-dropdown" role="listbox" aria-multiselectable="true">
-                            <label class="multi-select-option">
-                                <input type="checkbox" value="all" checked> All Categories
-                            </label>
-                            <label class="multi-select-option">
-                                <input type="checkbox" value="pizza"> Pizza
-                            </label>
-                            <label class="multi-select-option">
-                                <input type="checkbox" value="deli"> Deli
-                            </label>
-                            <label class="multi-select-option">
-                                <input type="checkbox" value="asian"> Asian
-                            </label>
-                            <label class="multi-select-option">
-                                <input type="checkbox" value="fast-food"> Fast Food
-                            </label>
-                            <label class="multi-select-option">
-                                <input type="checkbox" value="cafe"> Cafe
-                            </label>
-                        </div>
-                    </div>
-                </div>
-                <div class="filter-group">
-                    <label for="dietary-filter">Dietary:</label>
-                    <div class="multi-select-container" id="dietary-container">
-                        <button type="button" class="multi-select-trigger" id="dietary-trigger" aria-haspopup="listbox" aria-expanded="false">
-                            All Dietary
-                        </button>
-                        <div class="multi-select-dropdown hidden" id="dietary-dropdown" role="listbox" aria-multiselectable="true">
-                            <label class="multi-select-option">
-                                <input type="checkbox" value="all" checked> All Dietary
-                            </label>
-                            <label class="multi-select-option">
-                                <input type="checkbox" value="vegetarian"> Vegetarian
-                            </label>
-                            <label class="multi-select-option">
-                                <input type="checkbox" value="vegan"> Vegan
-                            </label>
-                            <label class="multi-select-option">
-                                <input type="checkbox" value="halal"> Halal
-                            </label>
-                            <label class="multi-select-option">
-                                <input type="checkbox" value="gluten-free"> Gluten-Free
-                            </label>
-                        </div>
-                    </div>
-                </div>
-                <div class="filter-group">
-                    <label for="price-filter">Price Range:</label>
-                    <select id="price-filter">
-                        <option value="all">All Prices</option>
-                        <option value="$">$ (Under $10)</option>
-                        <option value="$$">$$ ($10-$20)</option>
-                        <option value="$$$">$$$ (Over $20)</option>
-                    </select>
-                </div>
-                <div class="filter-group">
-                    <label for="sort-select">Sort By:</label>
-                    <select id="sort-select">
-                        <option value="rating">Highest Rated</option>
-                        <option value="distance">Nearest</option>
-                        <option value="price-low">Price: Low to High</option>
-                        <option value="price-high">Price: High to Low</option>
-                        <option value="name">Name (A-Z)</option>
-                    </select>
-                </div>
+    <main id="main-content" tabindex="-1">
+        <form id="filters" class="filters" role="search" aria-label="Filter restaurants">
+            <div class="field field-search">
+                <label for="search-input">Search</label>
+                <input type="search" id="search-input" list="recent-searches" placeholder="Name, dish or cuisine…" autocomplete="off" enterkeyhint="search">
+                <datalist id="recent-searches"></datalist>
             </div>
-            <div class="filter-row">
-                <div class="filter-group search-group">
-                    <label for="search-input">Search:</label>
-                    <div class="search-wrapper">
-                        <input type="text" id="search-input" placeholder="Search restaurants..." aria-label="Search restaurants" autocomplete="off">
-                        <div id="recent-searches-dropdown" class="recent-searches-dropdown hidden" role="listbox"></div>
-                    </div>
-                </div>
-                <div class="filter-group toggle-group">
-                    <label class="toggle-label">
-                        <input type="checkbox" id="open-now-toggle">
-                        <span class="toggle-switch"></span>
-                        Open Now
-                    </label>
-                </div>
-                <div class="filter-group distance-group">
-                    <label for="distance-slider">Max Distance: <span id="distance-value">2.0</span> mi</label>
-                    <input type="range" id="distance-slider" min="0.1" max="2.0" step="0.1" value="2.0" aria-label="Maximum distance">
-                </div>
-            </div>
-        </section>
 
-        <!-- Results info and active filters -->
-        <section id="results-info" class="results-info" aria-live="polite">
-            <span id="results-count"></span>
+            <div class="field">
+                <span class="field-label" id="category-label">Category</span>
+                <details class="multi-select" id="category-container">
+                    <summary id="category-trigger" aria-labelledby="category-label category-trigger">All Categories</summary>
+                    <fieldset class="multi-select-panel" id="category-dropdown">
+                        <legend class="visually-hidden">Category</legend>
+                    </fieldset>
+                </details>
+            </div>
+
+            <div class="field">
+                <span class="field-label" id="dietary-label">Dietary</span>
+                <details class="multi-select" id="dietary-container">
+                    <summary id="dietary-trigger" aria-labelledby="dietary-label dietary-trigger">All Dietary</summary>
+                    <fieldset class="multi-select-panel" id="dietary-dropdown">
+                        <legend class="visually-hidden">Dietary needs</legend>
+                    </fieldset>
+                </details>
+            </div>
+
+            <div class="field">
+                <label for="price-filter">Price</label>
+                <select id="price-filter"></select>
+            </div>
+
+            <div class="field">
+                <label for="sort-select">Sort by</label>
+                <select id="sort-select"></select>
+            </div>
+
+            <div class="field">
+                <label for="distance-slider">Distance: <output id="distance-value" for="distance-slider">Any</output></label>
+                <input type="range" id="distance-slider" min="0.1" max="2" step="0.1" value="2">
+            </div>
+
+            <div class="field field-toggle">
+                <label class="toggle">
+                    <input type="checkbox" id="open-now-toggle" class="toggle-input" role="switch">
+                    <span class="toggle-switch" aria-hidden="true"></span>
+                    <span>Open Now</span>
+                </label>
+            </div>
+        </form>
+
+        <section id="results-info" class="results-info" aria-label="Results">
+            <p id="results-count" role="status" tabindex="-1"></p>
             <div id="active-filters" class="active-filters"></div>
         </section>
 
-        <section id="error-display" class="hidden" role="alert">
-            <div class="error-message"></div>
-            <button id="retry-btn">Retry</button>
+        <section id="error-display" class="error-display" role="alert" hidden>
+            <p class="error-message"></p>
+            <button type="button" id="retry-btn" class="button button-primary">Retry</button>
         </section>
 
-        <section id="loading" class="hidden" aria-label="Loading">
-            <div class="skeleton-grid">
-                <div class="skeleton-card"><div class="skeleton-image"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
-                <div class="skeleton-card"><div class="skeleton-image"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
-                <div class="skeleton-card"><div class="skeleton-image"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
-                <div class="skeleton-card"><div class="skeleton-image"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
-                <div class="skeleton-card"><div class="skeleton-image"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
-                <div class="skeleton-card"><div class="skeleton-image"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
-            </div>
-        </section>
-
-        <section id="restaurants-container" aria-label="Restaurant listings" role="list">
-            <!-- Restaurants will be dynamically loaded here -->
-        </section>
-
-        <!-- Load More / Pagination sentinel -->
-        <div id="load-more-sentinel" class="load-more-sentinel hidden">
-            <button id="load-more-btn" class="load-more-btn">Load More Restaurants</button>
+        <div id="loading" class="skeleton-grid" role="status" aria-label="Loading restaurants">
+            <div class="skeleton-card"><div class="skeleton-image"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
+            <div class="skeleton-card"><div class="skeleton-image"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
+            <div class="skeleton-card"><div class="skeleton-image"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
+            <div class="skeleton-card"><div class="skeleton-image"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
+            <div class="skeleton-card"><div class="skeleton-image"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
+            <div class="skeleton-card"><div class="skeleton-image"></div><div class="skeleton-text"></div><div class="skeleton-text short"></div></div>
         </div>
 
-        <!-- Comparison Panel -->
-        <section id="comparison-panel" class="comparison-panel hidden" aria-label="Compare restaurants">
-            <div class="comparison-header">
-                <h3>Compare Restaurants <span id="compare-count">(0/3)</span></h3>
-                <button id="clear-compare" class="clear-compare-btn" aria-label="Clear comparison">Clear</button>
+        <h2 class="visually-hidden" id="restaurants-heading">Restaurants</h2>
+        <ul id="restaurants-container" class="restaurant-grid" aria-labelledby="restaurants-heading" hidden></ul>
+
+        <div id="load-more" class="load-more" hidden>
+            <button type="button" id="load-more-btn" class="button button-primary">Load more</button>
+        </div>
+
+        <section id="comparison-panel" class="panel" aria-labelledby="compare-heading" hidden>
+            <div class="panel-header">
+                <h2 id="compare-heading">Compare <span id="compare-count" class="panel-count"></span></h2>
+                <button type="button" id="clear-compare" class="button button-quiet">Clear</button>
             </div>
-            <div id="comparison-content" class="comparison-content"></div>
+            <div id="comparison-content" class="comparison-content" tabindex="0" role="region" aria-labelledby="compare-heading"></div>
         </section>
 
-        <section id="favorites-section" aria-label="Your favorite restaurants">
-            <div class="favorites-header">
-                <h2>Your Favorites</h2>
-                <button id="export-favorites-btn" class="export-favorites-btn" aria-label="Export favorites" title="Print favorites">&#128424; Export</button>
+        <section id="favorites-section" class="panel" aria-labelledby="favorites-heading" tabindex="-1">
+            <div class="panel-header">
+                <h2 id="favorites-heading">Your Favorites</h2>
+                <button type="button" id="export-favorites-btn" class="button button-quiet" title="Print your favorites">
+                    <span aria-hidden="true">&#128424;</span> Print
+                </button>
             </div>
-            <div id="favorites-container">
-                <p class="empty-favorites">No favorites yet. Click the heart icon to add!</p>
-            </div>
+            <div id="favorites-container"></div>
         </section>
     </main>
 
-    <!-- Restaurant Detail Modal -->
-    <div id="restaurant-modal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-        <div class="modal-overlay"></div>
-        <div class="modal-content" role="document">
-            <button class="modal-close" aria-label="Close modal">&times;</button>
-            <div class="modal-body">
-                <img class="modal-image" src="" alt="" loading="lazy">
-                <div class="modal-photo-gallery"></div>
-                <div class="modal-info">
-                    <h2 id="modal-title" class="modal-name"></h2>
-                    <div class="modal-meta">
-                        <span class="modal-category"></span>
-                        <span class="modal-price"></span>
-                        <span class="modal-rating"></span>
-                        <span class="modal-status"></span>
-                    </div>
-                    <div class="modal-dietary-tags"></div>
-                    <p class="modal-description"></p>
-                    <div class="modal-menu-highlights">
-                        <h4>Popular Items</h4>
-                        <ul class="menu-list"></ul>
-                    </div>
-                    <div class="modal-details">
-                        <p class="modal-address"><strong>Address:</strong> <span></span></p>
-                        <p class="modal-distance"><strong>Distance:</strong> <span></span></p>
-                        <p class="modal-walk-time"><strong>Walking Time:</strong> <span></span></p>
-                        <p class="modal-phone"><strong>Phone:</strong> <span></span></p>
-                        <p class="modal-hours"><strong>Hours:</strong> <span></span></p>
-                    </div>
-                    <div class="modal-note">
-                        <h4>Your Note</h4>
-                        <textarea class="modal-note-input" placeholder="Add a personal note..." rows="2" maxlength="500"></textarea>
-                        <button class="modal-save-note-btn">Save Note</button>
-                    </div>
-                    <div class="modal-actions">
-                        <button class="modal-favorite-btn" aria-label="Add to favorites">
-                            <span class="heart-icon">&#9825;</span> Add to Favorites
-                        </button>
-                        <button class="modal-visited-btn" aria-label="Mark as visited">
-                            &#10003; Mark Visited
-                        </button>
-                        <button class="modal-share-btn" aria-label="Share restaurant">
-                            &#8599; Share
-                        </button>
-                        <a class="modal-directions-btn" href="#" target="_blank" rel="noopener noreferrer" aria-label="Get directions">
-                            &#128204; Get Directions
-                        </a>
-                    </div>
+    <!-- Restaurant details -->
+    <dialog id="restaurant-modal" class="dialog dialog-detail" aria-labelledby="modal-title">
+        <div class="dialog-body">
+            <button type="button" class="modal-close" data-close aria-label="Close details">&times;</button>
+            <div class="modal-media">
+                <img class="modal-image" alt="" width="800" height="400" decoding="async">
+            </div>
+            <div class="modal-photo-gallery" role="group" aria-label="Photos"></div>
+            <div class="modal-info">
+                <h2 id="modal-title" class="modal-name"></h2>
+                <div class="modal-meta">
+                    <span class="modal-category pill"></span>
+                    <span class="modal-price pill"></span>
+                    <span class="modal-rating pill" role="img"></span>
+                    <span class="modal-status"></span>
+                </div>
+                <ul class="modal-dietary-tags dietary-tags" aria-label="Dietary options"></ul>
+                <p class="modal-description"></p>
+
+                <section class="modal-menu-highlights" aria-labelledby="menu-heading">
+                    <h3 id="menu-heading">Popular items</h3>
+                    <ul class="menu-list"></ul>
+                </section>
+
+                <dl class="modal-details">
+                    <div><dt>Address</dt><dd class="modal-address"></dd></div>
+                    <div><dt>Distance</dt><dd><span class="modal-distance"></span> &middot; <span class="modal-walk-time"></span></dd></div>
+                    <div><dt>Phone</dt><dd class="modal-phone"></dd></div>
+                    <div><dt>Hours</dt><dd class="modal-hours"></dd></div>
+                </dl>
+
+                <section class="modal-note">
+                    <label for="modal-note-input">Your note</label>
+                    <textarea id="modal-note-input" class="modal-note-input" rows="2" maxlength="500" placeholder="Add a personal note…"></textarea>
+                    <button type="button" class="modal-save-note-btn button button-quiet">Save note</button>
+                </section>
+
+                <div class="modal-actions">
+                    <button type="button" class="modal-favorite-btn button" aria-pressed="false"></button>
+                    <button type="button" class="modal-visited-btn button button-quiet"></button>
+                    <button type="button" class="modal-share-btn button button-quiet"><span aria-hidden="true">&#8599;</span> Share</button>
+                    <a class="modal-directions-btn button button-quiet" href="#" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">&#128204;</span> Get directions</a>
+                </div>
+                <p class="modal-visit-detail"></p>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Settings -->
+    <dialog id="settings-panel" class="dialog dialog-small" aria-labelledby="settings-title">
+        <div class="dialog-body">
+            <div class="dialog-header">
+                <h2 id="settings-title">Settings</h2>
+                <button type="button" id="settings-close" class="modal-close" data-close aria-label="Close settings">&times;</button>
+            </div>
+            <div class="dialog-section">
+                <div class="field">
+                    <label for="default-sort">Default sort</label>
+                    <select id="default-sort"></select>
+                </div>
+                <div class="field">
+                    <label for="default-category">Default category</label>
+                    <select id="default-category"></select>
+                </div>
+                <div class="dialog-actions">
+                    <button type="button" id="clear-recent-btn" class="button button-quiet">Clear recent searches</button>
+                    <button type="button" id="save-settings-btn" class="button button-primary">Save settings</button>
                 </div>
             </div>
         </div>
-    </div>
+    </dialog>
 
-    <!-- Settings Panel -->
-    <div id="settings-panel" class="settings-panel hidden" role="dialog" aria-label="Settings">
-        <div class="settings-overlay"></div>
-        <div class="settings-content">
-            <div class="settings-header">
-                <h3>Settings</h3>
-                <button id="settings-close" class="modal-close" aria-label="Close settings">&times;</button>
+    <!-- Keyboard shortcuts -->
+    <dialog id="shortcuts-modal" class="dialog dialog-small" aria-labelledby="shortcuts-title">
+        <div class="dialog-body">
+            <div class="dialog-header">
+                <h2 id="shortcuts-title">Keyboard shortcuts</h2>
+                <button type="button" class="modal-close" data-close aria-label="Close shortcuts">&times;</button>
             </div>
-            <div class="settings-body">
-                <div class="setting-item">
-                    <label for="default-sort">Default Sort:</label>
-                    <select id="default-sort">
-                        <option value="rating">Highest Rated</option>
-                        <option value="distance">Nearest</option>
-                        <option value="price-low">Price: Low to High</option>
-                        <option value="price-high">Price: High to Low</option>
-                        <option value="name">Name (A-Z)</option>
-                    </select>
-                </div>
-                <div class="setting-item">
-                    <label for="default-category">Default Category:</label>
-                    <select id="default-category">
-                        <option value="all">All Categories</option>
-                        <option value="pizza">Pizza</option>
-                        <option value="deli">Deli</option>
-                        <option value="asian">Asian</option>
-                        <option value="fast-food">Fast Food</option>
-                        <option value="cafe">Cafe</option>
-                    </select>
-                </div>
-                <div class="setting-item">
-                    <button id="save-settings-btn" class="save-settings-btn">Save Settings</button>
-                </div>
-            </div>
+            <dl class="shortcuts-list dialog-section">
+                <div><dt><kbd>/</kbd></dt><dd>Focus search</dd></div>
+                <div><dt><kbd>Esc</kbd></dt><dd>Clear search or close a dialog</dd></div>
+                <div><dt><kbd>d</kbd></dt><dd>Toggle dark mode</dd></div>
+                <div><dt><kbd>f</kbd></dt><dd>Jump to favorites</dd></div>
+                <div><dt><kbd>?</kbd></dt><dd>Show this help</dd></div>
+            </dl>
         </div>
-    </div>
+    </dialog>
 
-    <!-- Keyboard Shortcuts Help -->
-    <div id="shortcuts-modal" class="modal hidden" role="dialog" aria-label="Keyboard shortcuts">
-        <div class="modal-overlay"></div>
-        <div class="shortcuts-content">
-            <h3>Keyboard Shortcuts</h3>
-            <ul class="shortcuts-list">
-                <li><kbd>/</kbd> Focus search</li>
-                <li><kbd>Escape</kbd> Clear search / close modal</li>
-                <li><kbd>d</kbd> Toggle dark mode</li>
-                <li><kbd>f</kbd> Toggle favorites</li>
-                <li><kbd>?</kbd> Show shortcuts</li>
-            </ul>
-            <button class="shortcuts-close-btn">Close</button>
-        </div>
-    </div>
+    <button type="button" id="back-to-top" class="back-to-top" aria-label="Back to top" title="Back to top" hidden>
+        <span aria-hidden="true">&#8679;</span>
+    </button>
 
-    <!-- Back to Top Button -->
-    <button id="back-to-top" class="back-to-top hidden" aria-label="Back to top" title="Back to top">&#8679;</button>
-
-    <footer>
-        <p>&copy; 2024 Farmingdale Lunch Guide | <a href="#main-content">Back to top</a></p>
+    <footer class="site-footer">
+        <p>
+            &copy; <span id="footer-year">2026</span> Farmingdale Lunch Guide
+            <span aria-hidden="true">&middot;</span>
+            <button type="button" id="shortcuts-open" class="link-button">Keyboard shortcuts</button>
+        </p>
     </footer>
 
-    <!-- Toast container will be added by JavaScript -->
+    <div id="toast-container" class="toast-container"></div>
 
-    <script src="js/constants.js"></script>
-    <script src="js/utils.js"></script>
-    <script src="js/storage.js"></script>
-    <script src="js/api.js"></script>
-    <script src="js/data.js"></script>
-    <script src="js/toast.js"></script>
-    <script src="js/ui.js"></script>
-    <script src="js/app.js"></script>
+    <noscript>
+        <p class="noscript">This guide needs JavaScript to load the restaurant list.</p>
+    </noscript>
 </body>
 </html>

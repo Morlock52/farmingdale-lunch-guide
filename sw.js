@@ -1,154 +1,129 @@
 /**
- * Service Worker for Farmingdale Lunch Guide
- * Provides offline support and asset caching
+ * Service worker: makes the guide work offline.
+ *
+ * Every path is relative to this file, so the site works from a domain root
+ * or from a sub-path (for example a GitHub Pages project site).
  */
 
-const CACHE_NAME = 'farmingdale-lunch-guide-v2';
-const ASSETS_TO_CACHE = [
-    '/',
-    '/index.html',
-    '/manifest.json',
-    '/css/styles.css',
-    '/js/constants.js',
-    '/js/utils.js',
-    '/js/storage.js',
-    '/js/api.js',
-    '/js/data.js',
-    '/js/toast.js',
-    '/js/ui.js',
-    '/js/app.js',
-    '/data/restaurants.json'
+const VERSION = 'v3';
+const CACHE_NAME = `farmingdale-lunch-guide-${VERSION}`;
+
+// Keep in sync with the files on disk — tests/sw.test.js fails if a module is missing.
+const PRECACHE_URLS = [
+    './',
+    'index.html',
+    'manifest.json',
+    'css/styles.css',
+    'data/restaurants.json',
+    'icons/icon.svg',
+    'icons/icon-192.png',
+    'icons/icon-512.png',
+    'js/theme-init.js',
+    'js/main.js',
+    'js/config.js',
+    'js/lib/dom.js',
+    'js/lib/format.js',
+    'js/lib/schedule.js',
+    'js/lib/utils.js',
+    'js/services/api.js',
+    'js/services/storage.js',
+    'js/core/favorites.js',
+    'js/core/filters.js',
+    'js/core/url-state.js',
+    'js/ui/compare.js',
+    'js/ui/detail-dialog.js',
+    'js/ui/dialog.js',
+    'js/ui/favorites-panel.js',
+    'js/ui/filter-bar.js',
+    'js/ui/restaurant-list.js',
+    'js/ui/settings.js',
+    'js/ui/shortcuts.js',
+    'js/ui/theme.js',
+    'js/ui/toast.js'
 ];
 
-/**
- * Install event - cache assets
- */
-self.addEventListener('install', (event) => {
-    console.log('[ServiceWorker] Installing...');
+const OFFLINE_IMAGE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180"><rect fill="#ddd" width="400" height="180"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#666" font-family="sans-serif" font-size="18">Photo unavailable offline</text></svg>';
 
+self.addEventListener('install', event => {
     event.waitUntil(
         caches.open(CACHE_NAME)
-            .then((cache) => {
-                console.log('[ServiceWorker] Caching app assets');
-                return cache.addAll(ASSETS_TO_CACHE);
-            })
-            .then(() => {
-                console.log('[ServiceWorker] Install complete');
-                return self.skipWaiting();
-            })
-            .catch((error) => {
-                console.error('[ServiceWorker] Install failed:', error);
-            })
+            .then(cache => cache.addAll(PRECACHE_URLS))
+            .then(() => self.skipWaiting())
     );
 });
 
-/**
- * Activate event - clean up old caches
- */
-self.addEventListener('activate', (event) => {
-    console.log('[ServiceWorker] Activating...');
-
+self.addEventListener('activate', event => {
     event.waitUntil(
         caches.keys()
-            .then((cacheNames) => {
-                return Promise.all(
-                    cacheNames.map((cacheName) => {
-                        if (cacheName !== CACHE_NAME) {
-                            console.log('[ServiceWorker] Deleting old cache:', cacheName);
-                            return caches.delete(cacheName);
-                        }
-                    })
-                );
-            })
-            .then(() => {
-                console.log('[ServiceWorker] Activate complete');
-                return self.clients.claim();
-            })
+            .then(names => Promise.all(
+                names.filter(name => name !== CACHE_NAME).map(name => caches.delete(name))
+            ))
+            .then(() => self.clients.claim())
     );
 });
 
-/**
- * Fetch event - serve from cache, fallback to network
- */
-self.addEventListener('fetch', (event) => {
-    // Skip non-GET requests
-    if (event.request.method !== 'GET') {
+async function putInCache(request, response) {
+    if (response && response.ok) {
+        const cache = await caches.open(CACHE_NAME);
+        await cache.put(request, response.clone());
+    }
+    return response;
+}
+
+/** Fresh when online, cached when not: for the page and the restaurant data. */
+async function networkFirst(request, fallbackUrl) {
+    try {
+        return await putInCache(request, await fetch(request));
+    } catch (error) {
+        const cached = await caches.match(request, { ignoreSearch: true })
+            || (fallbackUrl && await caches.match(fallbackUrl));
+        if (cached) {
+            return cached;
+        }
+        throw error;
+    }
+}
+
+/** Instant from cache, refreshed in the background: for scripts, styles and icons. */
+async function staleWhileRevalidate(request) {
+    const cached = await caches.match(request);
+    const refresh = fetch(request).then(response => putInCache(request, response));
+
+    if (cached) {
+        refresh.catch(() => {}); // offline: keep serving the cached copy
+        return cached;
+    }
+    return refresh;
+}
+
+self.addEventListener('fetch', event => {
+    const { request } = event;
+    if (request.method !== 'GET') {
         return;
     }
 
-    // Skip external requests (like Unsplash images)
-    const url = new URL(event.request.url);
-    if (url.origin !== location.origin) {
-        // For external images, try network first, then provide fallback
-        if (event.request.destination === 'image') {
+    const url = new URL(request.url);
+
+    if (url.origin !== self.location.origin) {
+        // Remote photos are not cached; show a placeholder when they cannot load.
+        if (request.destination === 'image') {
             event.respondWith(
-                fetch(event.request)
-                    .catch(() => {
-                        // Return a placeholder for failed images
-                        return new Response(
-                            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 180"><rect fill="#ddd" width="400" height="180"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#999" font-size="20">Image unavailable offline</text></svg>',
-                            { headers: { 'Content-Type': 'image/svg+xml' } }
-                        );
-                    })
+                fetch(request).catch(() => new Response(OFFLINE_IMAGE, { headers: { 'Content-Type': 'image/svg+xml' } }))
             );
         }
         return;
     }
 
-    event.respondWith(
-        caches.match(event.request)
-            .then((cachedResponse) => {
-                if (cachedResponse) {
-                    // Return cached response and update cache in background
-                    const fetchPromise = fetch(event.request)
-                        .then((networkResponse) => {
-                            if (networkResponse && networkResponse.status === 200) {
-                                const responseClone = networkResponse.clone();
-                                caches.open(CACHE_NAME)
-                                    .then((cache) => {
-                                        cache.put(event.request, responseClone);
-                                    });
-                            }
-                            return networkResponse;
-                        })
-                        .catch(() => cachedResponse);
-
-                    return cachedResponse;
-                }
-
-                // Not in cache, fetch from network
-                return fetch(event.request)
-                    .then((networkResponse) => {
-                        if (!networkResponse || networkResponse.status !== 200) {
-                            return networkResponse;
-                        }
-
-                        const responseClone = networkResponse.clone();
-                        caches.open(CACHE_NAME)
-                            .then((cache) => {
-                                cache.put(event.request, responseClone);
-                            });
-
-                        return networkResponse;
-                    })
-                    .catch((error) => {
-                        console.error('[ServiceWorker] Fetch failed:', error);
-
-                        // Return offline page for navigation requests
-                        if (event.request.mode === 'navigate') {
-                            return caches.match('/index.html');
-                        }
-
-                        return new Response('Offline', { status: 503, statusText: 'Service Unavailable' });
-                    });
-            })
-    );
+    if (request.mode === 'navigate') {
+        event.respondWith(networkFirst(request, 'index.html'));
+    } else if (url.pathname.endsWith('.json')) {
+        event.respondWith(networkFirst(request));
+    } else {
+        event.respondWith(staleWhileRevalidate(request));
+    }
 });
 
-/**
- * Message event - handle skip waiting
- */
-self.addEventListener('message', (event) => {
+self.addEventListener('message', event => {
     if (event.data && event.data.type === 'SKIP_WAITING') {
         self.skipWaiting();
     }

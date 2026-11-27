@@ -1,10 +1,9 @@
-module.exports = {
+export default {
     testEnvironment: 'jsdom',
     testMatch: ['**/tests/**/*.test.js'],
-    collectCoverageFrom: [
-        'js/**/*.js',
-        '!js/data.js'
-    ],
+    // Source files are native ES modules; run them as-is (see the `test` script).
+    transform: {},
+    collectCoverageFrom: ['js/**/*.js', '!js/main.js', '!js/theme-init.js'],
     coverageDirectory: 'coverage',
     coverageReporters: ['text', 'lcov', 'html'],
     setupFilesAfterEnv: ['<rootDir>/tests/setup.js'],
