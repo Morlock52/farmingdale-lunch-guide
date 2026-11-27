@@ -1,5 +1,12 @@
 const { defineConfig, devices } = require('@playwright/test');
 
+// Optional: point the Chromium projects at an already-installed browser
+// (useful where `npx playwright install` is not available).
+//   PW_CHROMIUM_PATH=/path/to/chromium npm run e2e -- --project=chromium
+const chromiumLaunch = process.env.PW_CHROMIUM_PATH
+    ? { launchOptions: { executablePath: process.env.PW_CHROMIUM_PATH } }
+    : {};
+
 module.exports = defineConfig({
     testDir: './tests/e2e',
     fullyParallel: true,
@@ -15,7 +22,7 @@ module.exports = defineConfig({
     projects: [
         {
             name: 'chromium',
-            use: { ...devices['Desktop Chrome'] }
+            use: { ...devices['Desktop Chrome'], ...chromiumLaunch }
         },
         {
             name: 'firefox',
@@ -27,7 +34,7 @@ module.exports = defineConfig({
         },
         {
             name: 'Mobile Chrome',
-            use: { ...devices['Pixel 5'] }
+            use: { ...devices['Pixel 5'], ...chromiumLaunch }
         }
     ],
     webServer: {
