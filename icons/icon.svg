@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Farmingdale Lunch Guide">
+  <rect width="512" height="512" fill="#2c5530"/>
+  <circle cx="256" cy="256" r="118" fill="#f5f5f5"/>
+  <circle cx="256" cy="256" r="78" fill="none" stroke="#2c5530" stroke-width="10" opacity=".35"/>
+  <g fill="none" stroke="#f5f5f5" stroke-width="16" stroke-linecap="round">
+    <path d="M96 150v70a22 22 0 0 0 44 0v-70M118 150v212"/>
+    <path d="M394 362V150c-26 22-36 58-36 96h36"/>
+  </g>
+</svg>

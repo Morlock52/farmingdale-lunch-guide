@@ -1,39 +1,44 @@
 {
+  "root": true,
   "env": {
     "browser": true,
-    "es2021": true,
-    "jest": true
+    "es2022": true
   },
   "extends": "eslint:recommended",
   "parserOptions": {
     "ecmaVersion": "latest",
-    "sourceType": "script"
-  },
-  "globals": {
-    "Constants": "writable",
-    "Utils": "writable",
-    "Storage": "writable",
-    "Api": "writable",
-    "UI": "writable",
-    "App": "writable",
-    "Toast": "writable",
-    "RESTAURANT_DATA": "writable"
+    "sourceType": "module"
   },
   "rules": {
-    "no-redeclare": ["error", { "builtinGlobals": false }],
     "indent": ["error", 4],
     "linebreak-style": ["error", "unix"],
-    "quotes": ["error", "single", { "avoidEscape": true }],
+    "quotes": ["error", "single", { "avoidEscape": true, "allowTemplateLiterals": true }],
     "semi": ["error", "always"],
-    "no-unused-vars": ["warn", { "argsIgnorePattern": "^_" }],
-    "no-console": "off",
+    "no-unused-vars": ["error", { "argsIgnorePattern": "^_|^event$", "caughtErrors": "none" }],
+    "no-console": ["warn", { "allow": ["warn", "error"] }],
     "eqeqeq": ["error", "always"],
     "curly": ["error", "all"],
     "brace-style": ["error", "1tbs"],
     "comma-dangle": ["error", "never"],
     "no-trailing-spaces": "error",
     "no-multiple-empty-lines": ["error", { "max": 2 }],
-    "prefer-const": "warn",
+    "prefer-const": "error",
     "no-var": "error"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["sw.js"],
+      "env": { "serviceworker": true, "browser": false },
+      "parserOptions": { "sourceType": "script" }
+    },
+    {
+      "files": ["js/theme-init.js"],
+      "parserOptions": { "sourceType": "script" },
+      "rules": { "no-var": "off" }
+    },
+    {
+      "files": ["tests/**/*.js", "*.config.js"],
+      "env": { "node": true, "jest": true }
+    }
+  ]
 }

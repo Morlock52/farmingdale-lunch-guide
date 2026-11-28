@@ -1,15 +1,15 @@
 {
   "name": "farmingdale-lunch-guide",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "description": "A web-based restaurant discovery application for Farmingdale State College students",
-  "main": "js/app.js",
+  "main": "js/main.js",
   "scripts": {
-    "start": "npx serve .",
-    "lint": "eslint js/**/*.js",
-    "lint:fix": "eslint js/**/*.js --fix",
-    "test": "jest",
-    "test:watch": "jest --watch",
-    "test:coverage": "jest --coverage",
+    "start": "serve .",
+    "lint": "eslint js sw.js tests *.config.js",
+    "lint:fix": "eslint js sw.js tests *.config.js --fix",
+    "test": "node --experimental-vm-modules node_modules/jest/bin/jest.js",
+    "test:watch": "node --experimental-vm-modules node_modules/jest/bin/jest.js --watch",
+    "test:coverage": "node --experimental-vm-modules node_modules/jest/bin/jest.js --coverage",
     "e2e": "playwright test",
     "e2e:ui": "playwright test --ui"
   },
@@ -33,9 +33,10 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/farmingdale/lunch-guide"
+    "url": "https://github.com/morlock52/farmingdale-lunch-guide"
   },
   "engines": {
     "node": ">=18.0.0"
-  }
+  },
+  "type": "module"
 }

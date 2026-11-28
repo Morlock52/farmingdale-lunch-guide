@@ -1,52 +1,11 @@
 /**
- * Unit tests for Storage module
+ * Unit tests for services/storage.js
  */
-
-const fs = require('fs');
-const path = require('path');
-const vm = require('vm');
-
-// Create mock localStorage
-const localStorageMock = {
-    store: {},
-    getItem: function(key) { return this.store[key] || null; },
-    setItem: function(key, value) { this.store[key] = value; },
-    removeItem: function(key) { delete this.store[key]; },
-    clear: function() { this.store = {}; }
-};
-
-// Create context with required globals
-const context = vm.createContext({
-    console,
-    setTimeout,
-    clearTimeout,
-    Object,
-    Array,
-    String,
-    Number,
-    Boolean,
-    JSON,
-    Math,
-    isNaN,
-    parseFloat,
-    parseInt,
-    localStorage: localStorageMock
-});
-
-// Load Utils first (dependency)
-const utilsCode = fs.readFileSync(path.join(__dirname, '../js/utils.js'), 'utf8');
-const Utils = vm.runInContext(utilsCode + '\nUtils;', context);
-context.Utils = Utils;
-
-// Load Storage module
-const storageCode = fs.readFileSync(path.join(__dirname, '../js/storage.js'), 'utf8');
-const Storage = vm.runInContext(storageCode + '\nStorage;', context);
+import { jest } from '@jest/globals';
+import * as Storage from '../js/services/storage.js';
+import { STORAGE_KEYS } from '../js/config.js';
 
 describe('Storage', () => {
-    beforeEach(() => {
-        localStorageMock.store = {};
-    });
-
     describe('isAvailable', () => {
         test('should return true when localStorage is available', () => {
             expect(Storage.isAvailable()).toBe(true);
@@ -149,32 +108,131 @@ describe('Storage', () => {
         });
     });
 
-    describe('getPreferences and setPreferences', () => {
-        test('should return default preferences', () => {
-            const prefs = Storage.getPreferences();
-            expect(prefs).toHaveProperty('categoryFilter', 'all');
-            expect(prefs).toHaveProperty('priceFilter', 'all');
-            expect(prefs).toHaveProperty('sortBy', 'rating');
+    describe('recent searches', () => {
+        test('adds searches most-recent-first and de-duplicates', () => {
+            Storage.addRecentSearch('pizza');
+            Storage.addRecentSearch('sushi');
+            Storage.addRecentSearch('pizza');
+            expect(Storage.getRecentSearches()).toEqual(['pizza', 'sushi']);
         });
 
-        test('should save and retrieve preferences', () => {
-            Storage.setPreferences({ priceFilter: '$$', sortBy: 'distance' });
-            const prefs = Storage.getPreferences();
-            expect(prefs.priceFilter).toBe('$$');
-            expect(prefs.sortBy).toBe('distance');
+        test('caps the list at five', () => {
+            ['a', 'b', 'c', 'd', 'e', 'f'].forEach(query => Storage.addRecentSearch(query));
+            expect(Storage.getRecentSearches()).toEqual(['f', 'e', 'd', 'c', 'b']);
         });
 
-        test('should merge with existing preferences', () => {
-            Storage.setPreferences({ priceFilter: '$$' });
-            Storage.setPreferences({ sortBy: 'name' });
-            const prefs = Storage.getPreferences();
-            expect(prefs.priceFilter).toBe('$$');
-            expect(prefs.sortBy).toBe('name');
+        test('ignores blank searches', () => {
+            expect(Storage.addRecentSearch('   ')).toBe(false);
+            expect(Storage.getRecentSearches()).toEqual([]);
         });
 
-        test('should return false for invalid preferences', () => {
-            const result = Storage.setPreferences(null);
-            expect(result).toBe(false);
+        test('clears', () => {
+            Storage.addRecentSearch('thing');
+            Storage.clearRecentSearches();
+            expect(Storage.getRecentSearches()).toEqual([]);
+        });
+    });
+
+    describe('notes', () => {
+        test('saves and retrieves a trimmed note', () => {
+            expect(Storage.setNote(1, '  Great hummus ')).toBe(true);
+            expect(Storage.getNote(1)).toBe('Great hummus');
+        });
+
+        test('deletes a note when set to blank', () => {
+            Storage.setNote(1, 'temp');
+            Storage.setNote(1, '   ');
+            expect(Storage.getNote(1)).toBe('');
+        });
+
+        test('returns an empty string for unknown or invalid restaurants', () => {
+            expect(Storage.getNote(999)).toBe('');
+            expect(Storage.getNote('1')).toBe('');
+        });
+    });
+
+    describe('visits', () => {
+        test('counts visits and records when the last one happened', () => {
+            Storage.markVisited(2, new Date('2026-11-01T12:00:00Z'));
+            Storage.markVisited(2, new Date('2026-11-20T12:00:00Z'));
+
+            expect(Storage.getVisit(2)).toEqual({ count: 2, lastVisited: '2026-11-20T12:00:00.000Z' });
+        });
+
+        test('reports unvisited restaurants', () => {
+            expect(Storage.getVisit(7)).toEqual({ count: 0, lastVisited: null });
+            expect(Storage.getVisit('7')).toEqual({ count: 0, lastVisited: null });
+        });
+    });
+
+    describe('default view', () => {
+        test('has sensible defaults', () => {
+            expect(Storage.getDefaultView()).toEqual({ defaultSort: 'rating', defaultCategory: 'all' });
+        });
+
+        test('merges saved settings', () => {
+            Storage.setDefaultView({ defaultSort: 'name' });
+            Storage.setDefaultView({ defaultCategory: 'pizza' });
+            expect(Storage.getDefaultView()).toEqual({ defaultSort: 'name', defaultCategory: 'pizza' });
+        });
+
+        test('rejects non-objects', () => {
+            expect(Storage.setDefaultView(null)).toBe(false);
+        });
+    });
+
+    describe('theme', () => {
+        test('is null until the user chooses, so the system setting applies', () => {
+            expect(Storage.getTheme()).toBeNull();
+        });
+
+        test('stores light or dark only', () => {
+            expect(Storage.setTheme('dark')).toBe(true);
+            expect(Storage.getTheme()).toBe('dark');
+            expect(Storage.setTheme('purple')).toBe(false);
+            expect(Storage.getTheme()).toBe('dark');
+        });
+    });
+
+    describe('resilience', () => {
+        test('ignores corrupt stored data', () => {
+            localStorage.setItem(STORAGE_KEYS.FAVORITES, '{not json');
+            expect(Storage.getFavorites()).toEqual([]);
+
+            localStorage.setItem(STORAGE_KEYS.FAVORITES, JSON.stringify([1, 'two', null, 3]));
+            expect(Storage.getFavorites()).toEqual([1, 3]);
+
+            localStorage.setItem(STORAGE_KEYS.NOTES, JSON.stringify(['array', 'not', 'map']));
+            expect(Storage.getNote(1)).toBe('');
+        });
+
+        test('reports failure instead of throwing when storage is full', () => {
+            const setItem = jest.spyOn(Object.getPrototypeOf(localStorage), 'setItem').mockImplementation(() => {
+                throw new DOMException('Quota exceeded', 'QuotaExceededError');
+            });
+
+            expect(Storage.set('key', 'value')).toBe(false);
+            expect(Storage.addFavorite(5)).toBe(false);
+            expect(Storage.setNote(1, 'note')).toBe(false);
+
+            setItem.mockRestore();
+        });
+
+        test('falls back to defaults when storage cannot be read', () => {
+            Storage.addFavorite(1);
+            const getItem = jest.spyOn(Object.getPrototypeOf(localStorage), 'getItem').mockImplementation(() => {
+                throw new Error('SecurityError');
+            });
+
+            expect(Storage.get('anything', 'fallback')).toBe('fallback');
+            expect(Storage.getFavorites()).toEqual([]);
+            expect(Storage.isFavorite(1)).toBe(false);
+
+            getItem.mockRestore();
+        });
+
+        test('does not store undefined', () => {
+            expect(Storage.set('key', undefined)).toBe(false);
         });
     });
 });
